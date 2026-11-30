@@ -1,0 +1,21 @@
+# Render Blueprint, free: the elder's screens (Call Shield) alone. They run in the browser and need no backend, so
+# the site opens on them; the family view needs the backend (see render.yaml).
+# render.com -> New -> Blueprint -> this repo -> Blueprint Path: render-free.yaml
+# The free plan sleeps after 15 minutes idle, so the first visit after that takes about a minute.
+services:
+  - type: web
+    name: wisprcare-shield
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: ./web
+    healthCheckPath: /shield
+    envVars:
+      - key: PORT
+        value: "3100"
+      - key: WISPRCARE_WEB_OPEN
+        value: "1"
+      - key: WISPRCARE_HOME  # read while building (web/Dockerfile's ARG): "/" opens the elder's screens
+        value: /shield

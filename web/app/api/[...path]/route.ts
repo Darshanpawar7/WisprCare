@@ -1,7 +1,9 @@
 import { connection } from "next/server";
 
 // Every browser call goes through here to the backend (the browser can't reach 127.0.0.1:8700).
-const BASE = process.env.WISPRCARE_BACKEND ?? "http://127.0.0.1:8700";
+// A bare "host:port" (how a Render Blueprint names a service on its private network) means plain http inside it.
+const RAW = process.env.WISPRCARE_BACKEND ?? "http://127.0.0.1:8700";
+const BASE = /^https?:\/\//.test(RAW) ? RAW : `http://${RAW}`;
 
 async function forward(req: Request, ctx: RouteContext<"/api/[...path]">) {
   await connection();

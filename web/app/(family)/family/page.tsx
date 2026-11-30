@@ -87,7 +87,7 @@ export default function Home() {
         {parents?.length === 0 && <p className="text-muted-foreground">No parents set up yet. <Link href="/setup" className="underline">Set up a parent</Link>.</p>}
         {waiting && !parents && (
           <p role="status" className="max-w-[560px] rounded-2xl bg-card px-5 py-4 text-[16px] text-muted-foreground ring-1 ring-border">
-            The backend is starting. On the first start it downloads a 118 MB model, which takes a minute or two. This page fills in by itself.
+            Waiting for the backend. On its first start it downloads a 118 MB model, which takes a minute or two, and this page fills in by itself. If it isn&apos;t running here, start the whole app with <code>docker compose up</code>; the elder&apos;s screens under Call Shield work without it.
           </p>
         )}
       </div>

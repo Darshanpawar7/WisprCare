@@ -1,0 +1,42 @@
+# Render Blueprint: the whole app, the family view and the elder's screens, on Render.
+# render.com -> New -> Blueprint -> this repo (or https://render.com/deploy?repo=https://github.com/Darshanpawar7/WisprCare).
+# No API keys are set: the app has no login, so keys here could be used by anyone. Without them it runs in its no-key mode.
+# For the elder's screens alone, free, use render-free.yaml instead.
+services:
+  # The backend (FastAPI). It needs about 550 MB of memory, more than the free and starter plans' 512 MB.
+  - type: web
+    name: wisprcare-api
+    runtime: docker
+    plan: standard
+    region: singapore
+    branch: main
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "8700"
+      - key: TZ
+        value: Asia/Kolkata
+
+  # The web app: the family view at /, the elder's screens at /shield. It reaches the backend on Render's private
+  # network (a free service may send private traffic; the backend, on a paid plan, may receive it).
+  - type: web
+    name: wisprcare
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: ./web
+    healthCheckPath: /shield
+    envVars:
+      - key: PORT
+        value: "3100"
+      - key: WISPRCARE_WEB_OPEN
+        value: "1"
+      - key: WISPRCARE_BACKEND
+        fromService:
+          type: web
+          name: wisprcare-api
+          property: hostport

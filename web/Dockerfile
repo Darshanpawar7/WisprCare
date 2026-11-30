@@ -5,6 +5,9 @@ ENV NEXT_TELEMETRY_DISABLED=1
 COPY package.json bun.lock ./
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
 COPY . .
+# Where "/" leads: unset = the family view; a host with no backend (e.g. Render or Vercel alone) sets /shield.
+# Render passes a service's environment variables to the build as these build arguments.
+ARG WISPRCARE_HOME
 RUN bun run build
 # Works with or without `output: "standalone"` in next.config.ts: standalone ships only its own server,
 # otherwise the app ships with its production deps.
