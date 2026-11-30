@@ -1,0 +1,39 @@
+# WisprCare in two containers. No keys and no .env are needed to start.
+#
+#   docker compose up --build
+#
+# Then open  http://localhost:3100  (the family view; the elder's phone app is at /shield).
+# `cp .env.example .env` and add keys only if you want the real voices and models.
+
+name: wisprcare
+
+services:
+  # The app: the family view at / (/family), the elder's screens at /shield. This is the port to open.
+  web:
+    build: ./web
+    environment:   # no .env here: the web app needs no keys
+      WISPRCARE_BACKEND: http://backend:8700
+      WISPRCARE_WEB_OPEN: "1"   # demo: no login, and no keys or real data without a .env
+      TZ: ${TZ:-Asia/Kolkata}
+    # Open on every interface so the app can be reached from wherever it is reviewed. With real keys in .env, keep it
+    # on this machine: set WISPRCARE_WEB_BIND=127.0.0.1 in .env (the app has no login).
+    ports: ["${WISPRCARE_WEB_BIND:-0.0.0.0}:3100:3100"]
+    depends_on: [backend]   # the main screen does not wait for the backend's first-time model download
+    restart: unless-stopped
+
+  # The backend (FastAPI): the family view's data and alerts, and the Sarvam voice when SARVAM_API_KEY is set.
+  backend:
+    build: { context: ., dockerfile: server/Dockerfile }   # repo root: it also needs bench/experts/
+    env_file: [{ path: .env, required: false }]   # keys; none at all = mock mode
+    environment:
+      PUBLIC_HOST: ${PUBLIC_HOST:-127.0.0.1:8700}
+      TZ: ${TZ:-Asia/Kolkata}   # medicine times are local: set this to the parent's time zone
+    # This machine only (the API has no login). To pair the Android phone over Wi-Fi, change it to
+    # "8700:8700" and set PUBLIC_HOST=<this machine's LAN IP>:8700.
+    ports: ["127.0.0.1:8700:8700"]
+    # SQLite, the context engine and the 118 MB embedding model (downloaded once on first start).
+    volumes: ["wisprcare-data:/app/server/data"]
+    restart: unless-stopped
+
+volumes:
+  wisprcare-data:
