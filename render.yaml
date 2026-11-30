@@ -1,5 +1,5 @@
-# Render Blueprint, free: the elder's screens (Call Shield) alone. They run in the browser and need no backend, so
-# the site opens on them; the family view needs the backend (render-full.yaml, a paid plan).
+# Render Blueprint, free: the web app alone, in demo mode. The elder's screens (Call Shield) run in the browser; the
+# family view shows a recorded, made-up family. The real backend needs a paid plan (render-full.yaml).
 # render.com -> New -> Blueprint -> this repo (or https://render.com/deploy?repo=https://github.com/Darshanpawar7/WisprCare).
 # The free plan sleeps after 15 minutes idle, so the first visit after that takes about a minute.
 services:
@@ -17,5 +17,5 @@ services:
         value: "3100"
       - key: WISPRCARE_WEB_OPEN
         value: "1"
-      - key: WISPRCARE_HOME  # read while building (web/Dockerfile's ARG): "/" opens the elder's screens
-        value: /shield
+      - key: WISPRCARE_DEMO  # no backend here: the family view answers with a recorded, made-up family (web/lib/demo.ts)
+        value: "1"

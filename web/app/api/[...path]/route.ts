@@ -1,4 +1,5 @@
 import { connection } from "next/server";
+import { demo } from "@/lib/demo";
 
 // Every browser call goes through here to the backend (the browser can't reach 127.0.0.1:8700).
 // A bare "host:port" (how a Render Blueprint names a service on its private network) means plain http inside it.
@@ -9,6 +10,7 @@ async function forward(req: Request, ctx: RouteContext<"/api/[...path]">) {
   await connection();
   const { path } = await ctx.params;
   if (path[0] !== "v1") return Response.json({ error: "not found" }, { status: 404 });
+  if (process.env.WISPRCARE_DEMO === "1") return demo(req, path); // no backend: the recorded demo family
   const target = `${BASE}/${path.map(encodeURIComponent).join("/")}${new URL(req.url).search}`;
   const body = req.method === "GET" || req.method === "HEAD" ? undefined : await req.text();
   try {
