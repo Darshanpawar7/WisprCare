@@ -1,0 +1,10 @@
+HH EY1 W IH1 S P ER0 K EH1 R :2.0 #0.2 @hey_wisprcare
+HH EY1 W IH1 S P AH0 R K EH1 R :2.0 #0.2 @hey_wisprcare
+HH EY1 V IH1 S P ER0 K EH1 R :2.0 #0.2 @hey_wisprcare
+HH EY1 V IH1 S P AH0 R K EH1 R :2.0 #0.2 @hey_wisprcare
+HH EY1 W IH1 S P ER0 K EY1 R :2.0 #0.2 @hey_wisprcare
+HH EY1 HH W IH1 S P ER0 K EH1 R :2.0 #0.2 @hey_wisprcare
+HH AY1 W IH1 S P ER0 K EH1 R :2.0 #0.2 @hi_wisprcare
+HH AY1 W IH1 S P AH0 R K EH1 R :2.0 #0.2 @hi_wisprcare
+HH AY1 V IH1 S P ER0 K EH1 R :2.0 #0.2 @hi_wisprcare
+HH AY1 V IH1 S P AH0 R K EH1 R :2.0 #0.2 @hi_wisprcare

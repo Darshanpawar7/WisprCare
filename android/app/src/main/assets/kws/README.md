@@ -1,0 +1,3 @@
+sherpa-onnx KWS model `sherpa-onnx-kws-zipformer-zh-en-3M-2025-12-20` (Apache-2.0, k2-fsa/sherpa-onnx release `kws-models`), chunk-16 int8 encoder/joiner, fp32 decoder, renamed. Tokens are phones (ARPAbet for English), so `keywords.txt` lists pronunciation variants of "Hey/Hi WisprCare" (said "whisper care", with a w or a v) as phones with `:boost #threshold @name`.
+The 2024 gigaspeech KWS model crashes onnxruntime in sherpa-onnx 2.0.2 (`/downsample/Reshape_1`), so don't swap back.
+These variants were checked on a computer with synthetic voices only, not with real people on a phone. Indian accents need real recordings to tune.
