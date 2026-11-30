@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>wisprcare · readme banner</title>
+<!-- The README banner, in the films' pixel language (sprites and fonts from ../shield). Rendered to docs/banner.png:
+       chrome --headless=new --hide-scrollbars --force-device-scale-factor=2 --window-size=1400,450 --screenshot=docs/banner.png media/readme/banner.html -->
+<style>
+@font-face{font-family:"Pixelify Sans";src:url(../shield/fonts/pixelify-sans.woff2) format("woff2");unicode-range:U+0-34,U+36-FFFF}
+@font-face{font-family:"Inter";src:url(../shield/fonts/inter-regular.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";src:url(../shield/fonts/jetbrains-mono-regular.woff2) format("woff2")}
+*{margin:0;padding:0;box-sizing:border-box;font-variant-ligatures:none}
+html,body{width:1400px;height:450px;overflow:hidden;background:#0b0e0c}
+.stage{position:relative;width:1400px;height:450px;overflow:hidden;
+  background:linear-gradient(rgba(205,240,190,.035) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(205,240,190,.035) 1px,transparent 1px) 0 0/48px 48px,
+    radial-gradient(ellipse at 55% 45%,#172019,#0b0e0c 75%)}
+.a{position:absolute}
+.win{position:absolute;left:96px;top:58px;width:304px;height:246px;border:9px solid #3a433b;background:linear-gradient(#060914,#1a2140);box-shadow:8px 8px 0 #070908;overflow:hidden}
+.mull{position:absolute;background:#3a433b}
+.star{position:absolute;width:4px;height:4px;background:#e8e6d8}
+.orb{filter:drop-shadow(0 0 30px rgba(124,194,66,.75))}
+.ring{position:absolute;border:3px solid rgba(124,194,66,.55);border-radius:50%}
+.brand{position:absolute;left:700px;top:96px;font:400 118px/1 "Pixelify Sans",sans-serif;color:#ecebe7;white-space:nowrap}
+.tag{position:absolute;left:704px;top:244px;font:400 34px "JetBrains Mono",monospace;color:#8fd04f;white-space:nowrap;letter-spacing:.02em}
+.sub{position:absolute;left:706px;top:306px;font:400 21px Inter,sans-serif;color:#b9c1b8;white-space:nowrap}
+.sub i{display:inline-block;width:6px;height:6px;margin:0 14px 4px;background:#5b655d}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="win">
+    <div id="city" class="a" style="left:0;top:0;width:286px;height:228px"></div>
+    <i class="mull" style="left:138px;top:0;width:9px;height:228px"></i><i class="mull" style="left:0;top:108px;width:286px;height:9px"></i>
+  </div>
+  <div class="a" id="amma" style="left:330px;top:212px"></div>
+  <svg class="a" style="left:0;top:0" width="1400" height="450"><path d="M462 392 C 520 380, 540 300, 600 240" fill="none" stroke="#7CC242" stroke-width="4" stroke-dasharray="7 9" opacity=".8"/></svg>
+  <div class="ring" style="left:528px;top:110px;width:150px;height:150px"></div>
+  <div class="a orb" id="orb" style="left:557px;top:139px"></div>
+  <div class="brand">wisprcare<span style="color:#7CC242">.</span></div>
+  <div class="tag">hears. warns. calls family.</div>
+  <div class="sub">scam-call warnings<i></i>11 Indian languages<i></i>alerts for the family</div>
+</div>
+<script src="../shield/sprites.js"></script>
+<script>
+document.getElementById("amma").innerHTML = spriteSVG("amma", 9);
+document.getElementById("orb").innerHTML = spriteSVG("orb", 6);
+// a night city in her window: buildings, lit windows, one green (hers)
+let seed = 5; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+let h = "", x = -6;
+for (let k = 0; k < 40; k++) h += `<i class="star" style="left:${Math.floor(rnd() * 280)}px;top:${Math.floor(rnd() * 90)}px;opacity:${(0.4 + rnd() * 0.6).toFixed(2)}"></i>`;
+while (x < 290) {
+  const w = 34 + Math.floor(rnd() * 34), top = 110 + Math.floor(rnd() * 70);
+  h += `<div class="a" style="left:${x}px;top:${top}px;width:${w}px;height:${240 - top}px;background:#0d1022;box-shadow:inset 0 4px 0 #1b2040"></div>`;
+  for (let wy = top + 10; wy < 225; wy += 16) for (let wx = x + 6; wx + 6 < x + w - 4; wx += 12) if (rnd() < 0.42) h += `<i class="a" style="left:${wx}px;top:${wy}px;width:6px;height:8px;background:${rnd() < 0.08 ? "#b9ea88" : rnd() < 0.2 ? "#9fc7ff" : "#f2c14e"}"></i>`;
+  x += w + 3;
+}
+document.getElementById("city").innerHTML = h;
+</script>
+</body>
+</html>

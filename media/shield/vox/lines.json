@@ -1,0 +1,82 @@
+[
+ {
+  "name": "n_wisprcare",
+  "role": "narrator",
+  "text": "Whisper Care is that someone."
+ },
+ {
+  "name": "n_call",
+  "role": "narrator",
+  "text": "The most dangerous scams don't come as a message. They call."
+ },
+ {
+  "name": "c_cbi",
+  "role": "caller",
+  "text": "मैं सीबीआई से बोल रहा हूँ। आपके नाम के पार्सल में ड्रग्स मिले हैं।"
+ },
+ {
+  "name": "a_kya",
+  "role": "amma",
+  "text": "क्या? मुझे कुछ नहीं पता।"
+ },
+ {
+  "name": "c_arrest",
+  "role": "caller",
+  "text": "आप डिजिटल अरेस्ट में हैं। किसी को मत बताना, फ़ोन मत काटना।"
+ },
+ {
+  "name": "w_warn",
+  "role": "assistant",
+  "text": "यह धोखा है। असली पुलिस या बैंक फ़ोन पर कभी धमकी नहीं देते। कृपया फ़ोन काट दीजिए।"
+ },
+ {
+  "name": "w_ask",
+  "role": "assistant",
+  "text": "क्या मैं आपके बच्चों को फ़ोन करूँ?"
+ },
+ {
+  "name": "a_yes",
+  "role": "amma",
+  "text": "हाँ, बच्चों को फ़ोन करो।"
+ },
+ {
+  "name": "w_calling",
+  "role": "assistant",
+  "text": "आपके बच्चों को अभी फ़ोन किया जा रहा है।"
+ },
+ {
+  "name": "s_maa",
+  "role": "son",
+  "text": "माँ, फ़ोन काट दो। मैं अभी आपको फ़ोन करता हूँ।"
+ },
+ {
+  "name": "n_lang",
+  "role": "narrator",
+  "text": "It warns her in her own language. Eleven of them."
+ },
+ {
+  "name": "n_silent",
+  "role": "narrator",
+  "text": "If she freezes, it waits ten seconds, then calls her children anyway."
+ },
+ {
+  "name": "n_bank",
+  "role": "narrator",
+  "text": "A real bank call? It stays quiet."
+ },
+ {
+  "name": "n_tested",
+  "role": "narrator",
+  "text": "Every rule is tested. Eight scripted calls. Eight passed."
+ },
+ {
+  "name": "n_browser",
+  "role": "narrator",
+  "text": "No app to install. It opens in a browser, and runs without a single key."
+ },
+ {
+  "name": "n_end",
+  "role": "narrator",
+  "text": "Someone who listens. Even on the phone."
+ }
+]

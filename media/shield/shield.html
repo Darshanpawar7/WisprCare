@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wisprcare · call shield</title>
+<!-- WisprCare Call Shield: the team's Round 1 addition, told in the story film's language (../story): pixel scenes on one
+     deterministic timeline, real recordings of the web app inside a pixel handset, one caption bar for every voice.
+     Times come from the voice lines (vox/lines.js), so a re-recorded line moves everything after it.
+       lead-in    sound only, under the story film's last seconds: "WisprCare is that someone." (assemble.py joins the story first)
+       drop       "call shield." slams in
+       the call   9:41 pm, a "digital arrest" call; the real app hears it, warns her in Hindi, asks, calls her son
+       his side   the alert on his laptop (the real family view); he calls her
+       then       eleven languages · ten silent seconds · a real bank call stays quiet · 8/8 · a browser, no keys
+       end        wisprcare. · credits
+     data-show="a b fadeIn fadeOut; …" · data-in / data-out="t[,dur]" (data-pop: overshoot) · data-v="--name t dur [t2 dur2]" · data-move="t x y; …"
+     data-shake="t dur amp; …" · data-punch="t" · data-count="t dur n" · data-down="t dur n" · data-w="t" (a word appears) -->
+<style>
+@font-face{font-family:"Pixelify Sans";src:url(fonts/pixelify-sans.woff2) format("woff2");unicode-range:U+0-34,U+36-FFFF}
+@font-face{font-family:"Inter";src:url(fonts/inter-regular.woff2) format("woff2")}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/jetbrains-mono-regular.woff2) format("woff2")}
+@font-face{font-family:"Noto Sans Devanagari";src:url(fonts/noto-sans-devanagari.woff2) format("woff2")}
+:root{--bg:#0f1210;--ink:#ecebe7;--body:#d3d8d1;--mute:#8a948c;--dim:#5b655d;--panel:#141815;--panel2:#101411;--edge:#2b342d;--shade:#090b0a;
+  --g:#7CC242;--gdim:#3c6224;--gbg:#15210f;--amber:#F2A93B;--gold:#F2C14E;--red:#e5533d;--blue:#6f9ed6;
+  --indic:"Noto Sans Devanagari","Nirmala UI","Nirmala Text",Inter,sans-serif}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+body{font-variant-ligatures:none}
+*{font-variant-ligatures:none!important}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%) scale(var(--fit,1));overflow:hidden;
+  color:var(--body);font-family:Inter,"Noto Sans Devanagari",sans-serif;background:#000}
+.grid{background:linear-gradient(rgba(205,240,190,.03) 1px,transparent 1px) 0 0/96px 96px,linear-gradient(90deg,rgba(205,240,190,.03) 1px,transparent 1px) 0 0/96px 96px,
+    linear-gradient(rgba(205,240,190,.015) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,rgba(205,240,190,.015) 1px,transparent 1px) 0 0/24px 24px,
+    radial-gradient(ellipse at 50% 45%,#161c17,#0c0f0d 75%)}
+.a{position:absolute}
+.layer{position:absolute;left:0;top:0;width:1920px;height:1080px}
+.fill{position:absolute;inset:0}
+.cam{transform-origin:0 0}
+[data-punch]{transform-origin:960px 540px}
+.px{font-family:"Pixelify Sans",Inter,sans-serif;font-weight:400;line-height:1.15}
+.mono{font-family:"JetBrains Mono","Noto Sans Devanagari",monospace}
+.dev{font-family:var(--indic)}
+.nw{white-space:nowrap}
+svg{display:block;overflow:visible}
+
+/* her room at night */
+.win{position:absolute;left:520px;top:110px;width:420px;height:360px;box-sizing:border-box;border:10px solid #3a433b;background:#000;box-shadow:8px 8px 0 var(--shade)}
+.sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#060914,#141c33)}
+.star{position:absolute;width:4px;height:4px;background:#e8e6d8}
+.mull{position:absolute;background:#3a433b}
+.chair{position:absolute;background:#1f2b25;box-shadow:inset 0 8px 0 #2c3b33}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(150,230,90,.55),rgba(124,194,66,.18) 40%,transparent 70%)}
+.rglow{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,120,100,.6),rgba(229,83,61,.2) 40%,transparent 70%)}
+
+/* the handset: a real recording of the web app inside */
+.handset{position:absolute;box-sizing:border-box;background:#0b0d0c;border:4px solid #3a433b;box-shadow:12px 12px 0 var(--shade),0 0 140px -30px rgba(124,194,66,.35)}
+.screen{position:absolute;left:14px;top:14px;overflow:hidden;background:#fff}
+.screen img{position:absolute;left:0;top:0;width:100%;object-fit:cover;object-position:top}
+.rec{display:flex;align-items:center;gap:10px;font:400 20px "JetBrains Mono",monospace;color:var(--ink);white-space:nowrap}
+.rec i{width:12px;height:12px;background:var(--red);box-shadow:0 0 12px var(--red)}
+.laptop{position:absolute;box-sizing:border-box;padding:16px;background:#1a1f1b;border:4px solid #3a433b;box-shadow:12px 12px 0 var(--shade),0 0 120px -30px rgba(111,158,214,.45)}
+.laptop img{display:block;width:100%}
+.laptop .base{position:absolute;left:-60px;right:-60px;bottom:-34px;height:26px;background:#2a312b;border:4px solid #3a433b;box-shadow:8px 8px 0 var(--shade)}
+
+/* callouts, meters, stamps */
+.call{position:absolute;width:520px;box-sizing:border-box;padding:16px 24px 18px;background:rgba(14,17,15,.92);border:2px solid #34452c;box-shadow:8px 8px 0 var(--shade),0 0 50px -16px rgba(124,194,66,.4)}
+.call.r{border-color:#6a2c22;box-shadow:8px 8px 0 var(--shade),0 0 60px -14px rgba(229,83,61,.55)}
+.call i{display:block;font:400 18px "JetBrains Mono",monospace;font-style:normal;color:var(--g);letter-spacing:.08em;text-transform:uppercase}
+.call.r i{color:var(--red)}
+.call b{display:block;margin-top:6px;font:400 38px/1.2 "Pixelify Sans",Inter,sans-serif;color:var(--ink);font-weight:400;white-space:nowrap}
+.call b.dev{font:400 36px/1.3 var(--indic)}
+.call span{display:block;margin-top:4px;font:400 20px "JetBrains Mono",monospace;color:var(--mute);white-space:nowrap}
+.meter{position:absolute;width:520px}
+.meter .lbl{display:flex;justify-content:space-between;font:400 20px "JetBrains Mono",monospace;color:var(--mute);letter-spacing:.06em}
+.meter .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.meter .seg i{height:22px;background:#1d241e;border:2px solid var(--edge)}
+.stamp{position:absolute;padding:6px 22px 10px;border:4px solid;font:400 44px "Pixelify Sans",Inter,sans-serif;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:10px 20px;background:rgba(16,20,17,.92);border:2px solid #34452c;white-space:nowrap;font-size:28px;color:var(--ink)}
+.chip i{width:12px;height:12px;background:var(--g);box-shadow:0 0 12px var(--g)}
+.osd{position:absolute;font:400 30px "JetBrains Mono",monospace;color:#f4f4f0;text-shadow:3px 3px 0 rgba(0,0,0,.7);letter-spacing:.04em;white-space:nowrap}
+.eyebrow{position:absolute;left:0;width:1920px;text-align:center;font:400 22px "JetBrains Mono",monospace;color:var(--dim);letter-spacing:.06em;white-space:nowrap}
+.hero{position:absolute;white-space:nowrap}
+.hero b{display:block;font:400 120px/1 "Pixelify Sans",Inter,sans-serif;color:var(--g);font-weight:400;text-shadow:0 0 40px rgba(124,194,66,.45)}
+.lang{position:absolute;width:420px;height:196px;box-sizing:border-box;padding:18px 22px;background:var(--panel);border:3px solid var(--edge);box-shadow:8px 8px 0 var(--shade)}
+.lang b{display:block;font:400 26px "Pixelify Sans",Inter,sans-serif;color:var(--g);font-weight:400}
+.lang p{margin:10px 0 0;font:400 22px/1.45 var(--indic);color:var(--ink)}
+.term{position:absolute;box-sizing:border-box;padding:26px 30px;background:#0b0e0c;border:3px solid #34452c;box-shadow:8px 8px 0 var(--shade),0 0 90px -24px rgba(124,194,66,.3);font:400 30px/1.7 "JetBrains Mono",monospace;color:var(--body)}
+.term .p{color:var(--g)}
+.browser{position:absolute;box-sizing:border-box;background:#1a1f1b;border:4px solid #3a433b;box-shadow:12px 12px 0 var(--shade)}
+.browser .bar{height:46px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:3px solid #3a433b}
+.browser .bar i{width:14px;height:14px;background:#3a433b}
+.browser .bar span{margin-left:14px;padding:4px 16px;background:#0f1310;border:2px solid #2b342d;font:400 18px "JetBrains Mono",monospace;color:var(--mute)}
+.brand{font-size:230px;line-height:1;color:var(--ink);white-space:nowrap}
+.tagline{position:absolute;left:0;width:1920px;display:flex;justify-content:center;gap:64px;font-size:62px;color:#c9d0c7;white-space:nowrap}
+.cred{position:absolute;left:260px;width:1400px}
+.cred i{display:block;font:400 20px "JetBrains Mono",monospace;font-style:normal;color:var(--g);letter-spacing:.08em;text-transform:uppercase}
+.cred b{display:block;margin-top:8px;font:400 40px/1.25 "Pixelify Sans",Inter,sans-serif;font-weight:400;color:var(--ink)}
+.cred span{display:block;margin-top:6px;font:400 22px "JetBrains Mono",monospace;color:var(--mute)}
+
+/* the one caption bar: every voice, word by word */
+#lowscrim{background:linear-gradient(0deg,rgba(6,8,7,.9) 0,rgba(6,8,7,.6) 130px,rgba(6,8,7,0) 250px)}
+.cap2{position:absolute;left:0;width:1920px;bottom:44px;text-align:center;color:var(--ink);text-shadow:0 2px 14px #000,0 0 3px #000}
+.cap2.left{width:1290px}
+.cap2.left .ln.dev{font-size:42px}
+.cap2 .ln{font:400 46px/1.25 Inter,"Noto Sans Devanagari",sans-serif;white-space:nowrap}
+.cap2 .ln.dev{font:400 46px/1.3 "Noto Sans Devanagari",Inter,sans-serif}
+.cap2 .who{display:inline-block;vertical-align:6px;margin-right:18px;padding:2px 12px 4px;border:2px solid;font:400 26px "Pixelify Sans",Inter,sans-serif;text-shadow:none;background:rgba(6,8,7,.6)}
+.cap2 .en{margin-top:4px;font:400 26px "JetBrains Mono",monospace;color:#b9c1b8;white-space:nowrap}
+
+/* film */
+#vig{background:radial-gradient(ellipse 75% 70% at 50% 46%,transparent 45%,rgba(0,0,0,.6) 100%);pointer-events:none}
+#grain{opacity:.07;mix-blend-mode:overlay;pointer-events:none}
+[data-flash]{will-change:opacity}
+.rflash{background:radial-gradient(circle at 960px 500px,rgba(255,120,100,.75),rgba(229,83,61,.55) 35%,rgba(120,20,10,.35) 70%,rgba(60,0,0,.2))}
+.gflash{background:radial-gradient(circle at 960px 540px,rgba(241,251,228,.8),rgba(190,240,150,.6) 30%,rgba(124,194,66,.3) 60%,rgba(0,0,0,0))}
+.scan{background:repeating-linear-gradient(0deg,rgba(255,120,100,.10) 0 2px,transparent 2px 7px)}
+.orb{filter:drop-shadow(0 0 16px rgba(124,194,66,.5))}
+.orb.on{animation:breathe 1.5s ease-in-out infinite}
+@keyframes breathe{0%,100%{filter:drop-shadow(0 0 14px rgba(124,194,66,.45))}50%{filter:drop-shadow(0 0 38px rgba(124,194,66,.85))}}
+.rings path{opacity:0;animation:ring 0.75s ease-out infinite}
+.rings path.rb{animation-delay:.19s}
+@keyframes ring{0%{opacity:.7}100%{opacity:0}}
+.eyes{transform-box:fill-box;transform-origin:center;animation:blink 3.84s step-end infinite}
+@keyframes blink{0%{transform:scaleY(1)}92%{transform:scaleY(.2)}96%{transform:scaleY(1)}}
+.shock{position:absolute;border:6px solid var(--g);border-radius:50%;translate:-50% -50%;box-shadow:0 0 40px var(--g)}
+.shock.r{border-color:var(--red);box-shadow:0 0 40px var(--red)}
+[data-slam]{display:inline-block;transform-origin:50% 65%}
+.buzz{animation:buzz .09s steps(2) infinite}
+@keyframes buzz{50%{translate:4px 0}}
+.tw{animation:tw 1.7s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.4}50%{opacity:1}}
+.pk{position:absolute;top:-4px;width:13px;height:13px;background:var(--g);box-shadow:0 0 12px var(--g);animation:xpk .75s linear infinite}
+.wire{position:absolute;height:5px;background:linear-gradient(90deg,var(--gdim) 5px,transparent 5px) 0 0/14px 5px}
+@keyframes xpk{from{left:0}to{left:calc(100% - 13px)}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="shake" class="layer"></div>
+  <div id="lowscrim" class="layer"></div>
+  <div id="caps" class="layer"></div>
+  <div id="vig" class="layer"></div>
+  <div id="grain" class="layer"></div>
+</div>
+<script src="sprites.js"></script>
+<script src="vox/lines.js"></script>
+<script src="frames/index.js"></script>
+<script>
+SPR.ammasmile = SPR.amma.map((r, i) => (i === 10 ? "....SmSSSms...." : i === 11 ? ".....smmms....." : r));
+CLS.ammasmile = CLS.amma;
+SPR.son = ["....kkkkkkk....", "...kkkkkkkkk...", "...kkkkkkkkkk..", "...kSSSSSSSk...", "...SSSSSSSSS...", "...SSESSSESS...", "..sSSSSsSSSSs..", "...SSSSSSSSS...",
+  "...SSSmmmSSS...", "....SSSSSSS....", ".....sSSSs.....", "......sSs......", "...CCCCsCCCC...", "..CCCCCcCCCCC..", ".CCCCCCcCCCCCC.", ".CCCCCPPPCCCCC.",
+  ".CCCCSPLPSCCCC.", ".CCCCSPLPSCCCC.", ".CCCCCPPPCCCCC.", ".CCCCCCCCCCCCC.", ".CCCCCCCCCCCCC.", ".ccccccccccccc."];
+SPR.soncall = ["....kkkkkkk....", "...kkkkkkkkk...", "...kkkkkkkkkk..", "...kSSSSSSSk...", "...SSSSSSSSSPP.", "...SSESSSESSPL.", "..sSSSSsSSSSPL.", "...SSSSSSSSSPL.",
+  "...SSSmmmSSSPP.", "....SSSSSSSSSS.", ".....sSSSs..CC.", "......sSs...CC.", "...CCCCsCCCCCC.", "..CCCCCcCCCCCC.", ".CCCCCCcCCCCCC.", ".CCCCCCCCCCCCC.",
+  ".CCCCCCCCCCCCC.", ".CCCCCCCCCCCCC.", ".CCCCCCCCCCCCC.", ".CCCCCCCCCCCCC.", ".CCCCCCCCCCCCC.", ".ccccccccccccc."];
+SPRPAL.son = SPRPAL.soncall = { k: "#1c1917", C: "#4f78a8", c: "#3b5d86", P: "#1d231f", L: "#a6e36a" };
+CLS.son = CLS.soncall = { E: "eyes" };
+SPR.xmark = ["RR.....RR", "RRR...RRR", ".RRR.RRR.", "..RRRRR..", "...RRR...", "..RRRRR..", ".RRR.RRR.", "RRR...RRR", "RR.....RR"];
+SPRPAL.xmark = { R: "#e5533d" };
+const $ = (s, root = document) => root.querySelector(s);
+const $$ = (s, root = document) => [...root.querySelectorAll(s)];
+let seed = 11;
+const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const f2 = (x) => x.toFixed(2);
+
+// ---------- the timeline: every voice line is placed by when its speech starts; scenes hang off those marks ----------
+const at = {}; // when each line's file starts
+const say = (name, speechStart) => { at[name] = speechStart - LINES[name].a; return speechStart; };
+const end = (name) => at[name] + LINES[name].b; // when its speech ends
+const len = (name) => LINES[name].b - LINES[name].a;
+
+// The lead-in: sound only, under the story film's last 1.95 s (its city falls to one green pixel). The narrator's
+// "WisprCare is that someone." closes the story; assemble.py takes this film's picture from INTRO, the drop.
+const INTRO = 1.95;
+say("n_wisprcare", Math.max(0.1, INTRO - len("n_wisprcare") - 0.2));
+const D0 = INTRO;                     // the drop
+const RING = D0 + 3.5;                // 9:41 pm, her phone rings
+say("n_call", RING + 0.6);
+const SPLIT = end("n_call") + 0.55;   // she answers on speaker: the real app slides in
+say("c_cbi", SPLIT + 0.9);
+say("a_kya", end("c_cbi") + 0.45);
+say("c_arrest", end("a_kya") + 0.5);
+const W = end("c_arrest") + 0.12;     // the warning
+say("w_warn", W + 0.8);
+say("w_ask", end("w_warn") + 0.35);
+const ASKED = end("w_ask") + 0.1;
+say("a_yes", ASKED + 1.9);
+const CALLING = end("a_yes") + 0.15;
+say("w_calling", CALLING + 0.35);
+const SON = end("w_calling") + 0.6;   // his side
+say("s_maa", SON + 2.2);
+const LANG = end("s_maa") + 0.7;
+say("n_lang", LANG + 0.45);
+const SIL = Math.max(end("n_lang") + 0.8, LANG + 4.6);
+say("n_silent", SIL + 0.35);
+const BANK = end("n_silent") + 0.9;
+say("n_bank", BANK + 0.5);
+const TEST = BANK + 8.2;
+say("n_tested", TEST + 0.4);
+const BROW = end("n_tested") + 1.1;
+say("n_browser", BROW + 0.4);
+const END = end("n_browser") + 0.9;
+say("n_end", END + 1.6);
+const CRED = end("n_end") + 1.9;
+const DURATION = CRED + 7.0;
+window.DURATION = DURATION;
+window.MARKS = { INTRO, D0, RING, SPLIT, W, ASKED, CALLING, SON, LANG, SIL, BANK, TEST, BROW, END, CRED, DURATION };
+
+// ---------- scenes ----------
+const sprite = (name, k, x, y, extra = "") => `<div class="a" style="left:${x}px;top:${y}px" data-sprite="${name}" data-k="${k}" ${extra}></div>`;
+const screenImg = (id, w, h) => `<img id="${id}" alt="" style="height:${h}px">`;
+const handset = (id, x, y, w, h, extra = "") => `<div class="handset" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px" ${extra}>
+  <div class="screen" style="width:${w - 36}px;height:${h - 36}px">${screenImg(id, w - 36, ((w - 36) * 974) / 436)}</div></div>`;
+const rec = (x, y, text, extra = "") => `<div class="a rec" style="left:${x}px;top:${y}px" ${extra}><i></i>${text}</div>`;
+const callout = (x, y, label, big, sub, t, cls = "", dev = false, out = "") =>
+  `<div class="call ${cls}" style="left:${x}px;top:${y}px" data-in="${f2(t)},0.25" data-pop="1"${out ? ` data-out="${out}"` : ""}><i>━━ ${label}</i><b${dev ? ' class="dev"' : ""}>${big}</b><span>${sub}</span></div>`;
+
+const stars = Array.from({ length: 9 }, () => `<i class="star tw" style="left:${Math.floor(rnd() * 380)}px;top:${Math.floor(rnd() * 200)}px;animation-delay:-${f2(rnd() * 1.7)}s"></i>`).join("");
+const ROOM = `
+  <div class="win"><div class="sky">${stars}
+    <i class="a" style="left:290px;top:44px;width:40px;height:40px;background:#e8e6d8;box-shadow:0 0 40px 10px rgba(232,230,216,.3)"></i>
+    <svg class="a" style="left:0;top:228px" width="400" height="112" viewBox="0 0 100 28" shape-rendering="crispEdges" preserveAspectRatio="none">
+      <path fill="#0d1022" d="M0 16h8v-6h7v8h6v-12h9v10h5v-5h8v9h6v-14h10v12h5v-7h8v11h7v-9h11v28H0z"/>
+      <path fill="#f2c14e" d="M18 12h1v1h-1zM40 8h1v1h-1zM44 14h1v1h-1zM62 10h1v1h-1zM84 14h1v1h-1zM70 18h1v1h-1z"/></svg>
+    <i class="mull" style="left:195px;top:0;width:10px;height:340px"></i><i class="mull" style="left:0;top:165px;width:400px;height:10px"></i></div></div>
+  <div class="a" style="left:496px;top:470px;width:468px;height:18px;background:#323a33;box-shadow:6px 6px 0 var(--shade)"></div>
+  <div class="a" style="left:0;top:806px;width:1920px;height:274px;background:#0a0d0b;border-top:3px solid #1c231d"></div>
+  <div class="chair" style="left:860px;top:548px;width:270px;height:262px"></div>
+  <div class="chair" style="left:836px;top:690px;width:52px;height:120px;background:#26342c"></div>
+  <div class="chair" style="left:1104px;top:690px;width:52px;height:120px;background:#26342c"></div>
+  <div class="a" style="left:1250px;top:700px;width:170px;height:106px;background:#2a2420;box-shadow:inset 0 8px 0 #3a3128,6px 6px 0 var(--shade)"></div>
+  ${sprite("lamp", 8, 1291, 612)}
+  <div class="a" style="left:980px;top:300px;width:720px;height:720px;background:radial-gradient(circle,rgba(242,193,78,.22),rgba(242,193,78,.06) 35%,transparent 62%)"></div>`;
+
+const RISK = (x, y, tHigh, tMed = null) => `<div class="meter" style="left:${x}px;top:${y}px" data-in="${f2(SPLIT + 0.6)},0.3">
+  <div class="lbl"><span>SCAM RISK</span><span><span data-show="0 ${f2(tHigh)} 0 0" style="color:var(--g)">LOW</span><span data-show="${f2(tHigh)} 999 0 0" style="color:var(--red)">HIGH</span></span></div>
+  <div class="seg"><i style="background:var(--g);border-color:var(--g)" data-v="--x ${f2(tHigh)} 0.1"></i><i data-hi="${f2(tHigh)}"></i><i data-hi="${f2(tHigh + 0.08)}"></i></div></div>`;
+
+const WARN = {
+  "हिन्दी": "यह धोखा है। असली पुलिस या बैंक फ़ोन पर कभी धमकी नहीं देते।",
+  "English": "This is a scam. Real police and banks never threaten you on a call.",
+  "ಕನ್ನಡ": "ಇದು ಮೋಸ. ನಿಜವಾದ ಪೊಲೀಸ್ ಅಥವಾ ಬ್ಯಾಂಕ್ ಫೋನ್‌ನಲ್ಲಿ ಎಂದಿಗೂ ಬೆದರಿಸುವುದಿಲ್ಲ.",
+  "தமிழ்": "இது மோசடி. உண்மையான போலீஸோ வங்கியோ ஒருபோதும் மிரட்டாது.",
+  "తెలుగు": "ఇది మోసం. నిజమైన పోలీసులు లేదా బ్యాంకు ఫోన్‌లో ఎప్పుడూ బెదిరించరు.",
+  "മലയാളം": "ഇത് തട്ടിപ്പാണ്. യഥാർത്ഥ പോലീസോ ബാങ്കോ ഒരിക്കലും ഭീഷണിപ്പെടുത്തില്ല.",
+  "বাংলা": "এটা প্রতারণা। আসল পুলিশ বা ব্যাংক কখনও ফোনে ভয় দেখায় না।",
+  "मराठी": "ही फसवणूक आहे. खरे पोलीस किंवा बँक फोनवर कधीही धमकी देत नाहीत.",
+  "ગુજરાતી": "આ છેતરપિંડી છે. સાચી પોલીસ કે બેંક ક્યારેય ફોન પર ધમકી આપતી નથી.",
+  "ਪੰਜਾਬੀ": "ਇਹ ਧੋਖਾ ਹੈ। ਅਸਲੀ ਪੁਲਿਸ ਜਾਂ ਬੈਂਕ ਕਦੇ ਵੀ ਫ਼ੋਨ 'ਤੇ ਧਮਕੀ ਨਹੀਂ ਦਿੰਦੇ।",
+  "ଓଡ଼ିଆ": "ଏହା ଠକେଇ। ପ୍ରକୃତ ପୋଲିସ କିମ୍ବା ବ୍ୟାଙ୍କ କେବେ ବି ଫୋନରେ ଧମକ ଦିଅନ୍ତି ନାହିଁ।",
+};
+
+$("#shake").dataset.shake = `${f2(D0 + 0.85)} 0.45 12; ${f2(W)} 0.55 16; ${f2(END + 0.7)} 0.4 10`;
+$("#shake").innerHTML = `
+<!-- ======================= the lead-in (0 .. INTRO): the story film is on screen here; this film shows black ======================= -->
+<div class="layer" style="background:#050605" data-show="0 ${f2(INTRO)} 0 0"></div>
+
+<!-- ======================= the drop: call shield. ======================= -->
+<div class="layer" style="background:#050605" data-show="${f2(D0)} ${f2(RING)} 0 0.35" data-punch="${f2(D0 + 0.85)}">
+  <div class="fill grid" data-show="${f2(D0 + 0.35)} 999 0.5 0"></div>
+  <!-- the story film ends on one green pixel (her window) at this very spot: it becomes the orb -->
+  <i class="a" style="left:953px;top:321px;width:14px;height:18px;background:#b9ea88;box-shadow:0 0 18px #7CC242,0 0 44px #7CC242" data-show="${f2(D0)} ${f2(D0 + 0.32)} 0 0.08"></i>
+  <i class="shock" data-shock="${f2(D0 + 0.2)}" style="left:960px;top:330px"></i><i class="shock" data-shock="${f2(D0 + 0.85)}" style="left:960px;top:330px"></i>
+  <div class="a rings" style="left:798px;top:168px" data-sprite="rings" data-k="12" data-in="${f2(D0 + 0.85)},0.2"></div>
+  <div class="a orb on" style="left:870px;top:240px" data-sprite="orb" data-k="12" data-in="${f2(D0 + 0.25)},0.3" data-pop="1" data-beat="${f2(D0 + 0.85)}"></div>
+  <div class="a px brand" style="left:0;width:1920px;top:450px;text-align:center;font-size:220px"><span data-slam="${f2(D0 + 0.55)}">call</span> <span data-slam="${f2(D0 + 0.7)}">shi</span><span data-slam="${f2(D0 + 0.78)}">eld</span><span data-slam="${f2(D0 + 0.85)}" style="color:var(--g)">.</span></div>
+  <div class="a px tagline" style="top:730px"><span data-slam="${f2(D0 + 1.4)}">hears.</span><span data-slam="${f2(D0 + 1.8)}">warns.</span><span data-slam="${f2(D0 + 2.2)}" style="color:var(--g)">calls family.</span></div>
+  <div class="eyebrow" style="top:860px;color:var(--mute)" data-in="${f2(D0 + 2.5)},0.4">wisprcare · on every call, in her language</div>
+  <div class="a" data-burst="${f2(D0 + 0.85)} 960 560 60"></div>
+</div>
+
+<!-- ======================= 9:41 pm: her room; the call ======================= -->
+<div class="layer" data-show="${f2(RING)} ${f2(SON)} 0.35 0" data-zo="${f2(SON - 0.4)} 0.4 1580 500">
+  <div id="roomcam" class="layer grid cam">${ROOM}
+    ${sprite("amma", 13, 898, 520, `data-show="0 ${f2(CALLING + 1.2)} 0 0"`)}
+    ${sprite("ammasmile", 13, 898, 520, `data-show="${f2(CALLING + 1.2)} 999 0 0"`)}
+    <div class="glow" style="left:948px;top:680px;width:160px;height:160px" data-show="${f2(RING)} ${f2(W)} 0.2 0; ${f2(at.w_warn)} ${f2(end("w_calling") + 0.3)} 0.2 0.3"></div>
+    <div class="rglow" style="left:928px;top:660px;width:200px;height:200px" data-show="${f2(W)} ${f2(at.w_warn + 0.4)} 0 0.4"></div>
+    <div class="a rings" style="left:930px;top:640px" data-sprite="rings" data-k="6" data-show="${f2(RING)} ${f2(SPLIT)} 0.1 0.2"></div>
+  </div>
+  <div class="osd" style="left:70px;top:40px" data-in="${f2(RING + 0.2)},0.3">▶ 9:41 PM</div>
+  <div class="a" style="left:70px;top:96px" data-in="${f2(RING + 0.4)},0.3" data-out="${f2(SPLIT)},0.3">
+    <div class="chip buzz" style="border-color:#5a2a22"><i style="background:var(--red);box-shadow:0 0 12px var(--red)"></i>incoming call · <span class="mono" style="font-size:24px;color:var(--mute)">+91 90XX XXX 404 · unknown</span></div></div>
+  <!-- the right side: what the app sees -->
+  <div class="layer" style="background:linear-gradient(90deg,rgba(5,7,6,0) 640px,rgba(5,7,6,.88) 760px)" data-in="${f2(SPLIT)},0.5"></div>
+  <div class="a" data-move="${f2(SPLIT)} 700 0; ${f2(SPLIT + 0.5)} 0 0" data-in="${f2(SPLIT)},0.3">
+    ${handset("scamimg", 1340, 70, 472, 990)}
+    ${rec(1344, 28, "real recording · wisprcare web app")}
+  </div>
+  <div class="osd" style="left:70px;top:96px;font-size:24px;color:var(--mute)" data-in="${f2(SPLIT + 0.4)},0.3">speaker on · <span data-clock="${f2(SPLIT)}">0:00</span></div>
+  ${callout(770, 150, "caller says", "“सीबीआई”, “ड्रग्स”", "claims to be police · no demand yet", end("c_cbi") + 0.1, "", true, `${f2(end("w_warn") + 0.2)},0.3`)}
+  ${callout(770, 338, "heard", "“digital arrest”", "a threat of arrest", W + 0.05, "r", false, `${f2(end("w_warn") + 0.2)},0.3`)}
+  ${callout(770, 526, "heard", "“किसी को मत बताना”", "a demand for secrecy", W + 0.2, "r", true, `${f2(end("w_warn") + 0.2)},0.3`)}
+  ${callout(770, 150, "she is asked", "call your children?", "in hindi · no answer in 10 s calls them", end("w_ask") - 0.2, "", false, `${f2(SON - 0.5)},0.2`)}
+  ${callout(770, 338, "she says yes", "calling ravi", "her son · summary to the family view", CALLING, "", false, `${f2(SON - 0.5)},0.2`)}
+  ${RISK(770, 740, W)}
+  <div class="stamp" style="left:330px;top:250px;border-color:var(--red);color:var(--red);background:rgba(229,83,61,.12);font-size:56px" data-in="${f2(W + 0.15)},0.2" data-pop="1" data-out="${f2(at.w_ask)},0.3">scam</div>
+  <div class="layer rflash" data-flash="${f2(W)} 0.7"></div>
+  <div class="layer scan" data-show="${f2(W)} ${f2(W + 0.5)} 0 0.3"></div>
+</div>
+
+<!-- ======================= his side: the alert reaches the family view; he calls ======================= -->
+<div class="layer" style="background:linear-gradient(#0b101c,#131a2e 75%)" data-show="${f2(SON)} ${f2(LANG)} 0 0.3" data-zi="${f2(SON)} 0.45 960 540">
+  <div class="a" style="left:60px;top:90px;width:560px;height:420px;box-sizing:border-box;border:10px solid #263049;background:linear-gradient(#04060d,#0f1730);overflow:hidden;box-shadow:8px 8px 0 #05070c">
+    <div id="skyline" class="fill"></div><i class="mull" style="left:265px;top:0;width:10px;height:420px;background:#263049"></i></div>
+  <div class="a" style="left:0;top:806px;width:1920px;height:274px;background:#070a11;border-top:3px solid #18203a"></div>
+  <div class="a" style="left:180px;top:600px;width:255px;height:206px;background:#1a2133;box-shadow:inset 0 8px 0 #252e47"></div>
+  ${sprite("son", 13, 210, 470, `data-show="0 ${f2(at.s_maa - 0.3)} 0 0"`)}
+  ${sprite("soncall", 13, 210, 470, `data-show="${f2(at.s_maa - 0.3)} 999 0 0"`)}
+  <div class="glow" style="left:250px;top:620px;width:120px;height:120px" data-show="${f2(SON + 0.6)} ${f2(at.s_maa - 0.3)} 0.2 0.1"></div>
+  <div class="a" style="left:520px;top:760px;width:1400px;height:22px;background:#3a3128;box-shadow:6px 6px 0 #05070c"></div>
+  <div class="osd" style="left:70px;top:30px;font-size:26px;opacity:.85" data-in="${f2(SON + 0.3)},0.3">▶ 9:42 PM · BENGALURU · her son, ravi</div>
+  <div class="laptop" style="left:660px;top:120px;width:1180px" data-in="${f2(SON + 0.3)},0.4">
+    <img id="famimg" src="frames/family/f00003.jpg" alt="">
+    <div class="base"></div>
+  </div>
+  ${rec(664, 76, "real recording · wisprcare for family", `data-in="${f2(SON + 0.5)},0.3"`)}
+  <div class="call r" style="left:1210px;top:640px;width:600px" data-in="${f2(SON + 0.9)},0.25" data-pop="1"><i>━━ alert · amma</i><b>scam call stopped</b><span>9:41 pm · she asked for you to be called</span></div>
+</div>
+
+<!-- ======================= eleven languages ======================= -->
+<div class="layer grid" data-show="${f2(LANG)} ${f2(SIL)} 0 0.3" data-zi="${f2(LANG)} 0.4 960 540">
+  <div class="eyebrow" style="top:58px" data-in="${f2(LANG + 0.2)},0.3">━━ THE SAME WARNING, IN HER LANGUAGE ━━</div>
+  ${Object.entries(WARN).map(([name, text], i) => { const c = i % 4, r = Math.floor(i / 4), x = 60 + c * 455 + (r === 2 ? 227 : 0), y = 120 + r * 226;
+    return `<div class="lang" style="left:${x}px;top:${y}px" data-in="${f2(LANG + 0.5 + i * 0.13)},0.22" data-pop="1"><b>${name}</b><p>${text}</p></div>`; }).join("")}
+</div>
+
+<!-- ======================= ten silent seconds ======================= -->
+<div class="layer grid" data-show="${f2(SIL)} ${f2(BANK)} 0 0.3">
+  <div class="eyebrow" style="top:120px" data-in="${f2(SIL + 0.2)},0.3">━━ IF SHE CAN'T ANSWER ━━</div>
+  ${sprite("amma", 16, 260, 300)}
+  <div class="a mono nw" style="left:180px;top:690px;width:400px;text-align:center;font-size:24px;color:var(--mute)" data-in="${f2(SIL + 0.3)},0.3">she freezes · says nothing</div>
+  <div class="a px nw" style="left:690px;top:250px;width:540px;text-align:center;font-size:340px;line-height:1;color:var(--red);text-shadow:0 0 50px rgba(229,83,61,.5)" data-down="${f2(SIL + 0.5)} 2.6 10" data-in="${f2(SIL + 0.3)},0.2">10</div>
+  <div class="a mono nw" style="left:690px;top:640px;width:540px;text-align:center;font-size:24px;color:var(--mute)" data-in="${f2(SIL + 0.4)},0.3">seconds · shown 4× faster</div>
+  <div class="wire" style="left:1250px;top:470px;width:120px" data-in="${f2(SIL + 3.1)},0.2"><i class="pk"></i></div>
+  <div class="a" style="left:1390px;top:430px" data-in="${f2(SIL + 3.2)},0.25" data-pop="1"><div class="chip" style="font-size:34px"><i></i>ravi is called</div>
+    <div class="mono nw" style="margin-top:14px;font-size:22px;color:var(--mute)">only a clear “no” stops it</div></div>
+</div>
+
+<!-- ======================= a real bank call stays quiet ======================= -->
+<div class="layer grid" data-show="${f2(BANK)} ${f2(TEST)} 0 0.3" data-zi="${f2(BANK)} 0.4 960 540">
+  ${handset("bankimg", 300, 60, 472, 990)}
+  ${rec(304, 20, "real recording · a genuine bank call")}
+  ${callout(900, 210, "the bank says", "“never share your otp”", "safety advice, not a request", BANK + 2.6)}
+  ${callout(900, 400, "heard", "no ask · no threat", "no pressure to pay", BANK + 3.4)}
+  <div class="stamp" style="left:900px;top:620px;border-color:var(--g);color:var(--g);background:rgba(124,194,66,.1)" data-in="${f2(BANK + 4.4)},0.25" data-pop="1">no warning</div>
+  <div class="a mono nw" style="left:900px;top:720px;font-size:22px;color:var(--mute)" data-in="${f2(BANK + 4.8)},0.3">risk stays low · she just listens</div>
+</div>
+
+<!-- ======================= tested ======================= -->
+<div class="layer grid" data-show="${f2(TEST)} ${f2(BROW)} 0 0.3" data-zi="${f2(TEST)} 0.4 960 540">
+  <div class="a" style="left:140px;top:200px">
+    <div class="px nw" style="font-size:260px;line-height:1;color:var(--g);text-shadow:0 0 50px rgba(124,194,66,.45)"><span data-count="${f2(TEST + 0.5)} 1.2 8">0</span>/8</div>
+    <div class="px nw" style="margin-top:10px;font-size:52px;color:var(--ink)" data-in="${f2(TEST + 0.9)},0.3">scripted calls and tasks pass</div>
+    <div class="mono nw" style="margin-top:34px;font-size:24px;line-height:1.7;color:var(--mute)" data-in="${f2(TEST + 1.6)},0.3">
+      scams in hindi, kannada, tamil · a genuine bank call<br>a family call · three daily tasks<br>
+      <span style="color:var(--body)">+ 37 scam lines that must warn · 31 safe lines that must not</span><br>
+      <span style="color:var(--dim)">scripted text, not real calls · web/lib/shield/shield.check.ts</span></div>
+  </div>
+  ${handset("logimg", 1300, 60, 472, 990)}
+  ${rec(1304, 20, "real recording · test results")}
+</div>
+
+<!-- ======================= a browser, no keys ======================= -->
+<div class="layer grid" data-show="${f2(BROW)} ${f2(END)} 0 0.3" data-zi="${f2(BROW)} 0.4 960 540">
+  <div class="browser" style="left:150px;top:90px;width:560px;height:930px" data-in="${f2(BROW + 0.2)},0.3">
+    <div class="bar"><i></i><i></i><i></i><span>localhost:3100</span></div>
+    <div style="position:absolute;left:62px;top:62px;width:436px;height:850px;overflow:hidden;background:#fff"><img src="frames/home/f00008.jpg" alt="" style="width:436px"></div>
+  </div>
+  <div class="term" style="left:820px;top:200px;width:950px" data-in="${f2(BROW + 0.5)},0.3">
+    <div><span class="p">$</span> <span data-w="${f2(BROW + 0.8)}">docker</span><span data-w="${f2(BROW + 0.95)}"> compose</span><span data-w="${f2(BROW + 1.1)}"> up</span></div>
+    <div data-w="${f2(BROW + 1.8)}"><span class="p">✓</span> open localhost:3100</div>
+    <div data-w="${f2(BROW + 2.6)}"><span class="p">✓</span> keys needed: <span style="color:var(--ink)">none</span></div>
+    <div data-w="${f2(BROW + 3.3)}" style="color:var(--mute)">(keys only switch on the sarvam voice)</div>
+  </div>
+  <div class="a" style="left:820px;top:560px;display:flex;gap:18px" data-in="${f2(BROW + 3.6)},0.3"><div class="chip"><i></i>no install</div><div class="chip"><i></i>11 languages</div><div class="chip"><i></i>simulated calls</div></div>
+</div>
+
+<!-- ======================= the end ======================= -->
+<div class="layer" style="background:#050605" data-show="${f2(END)} ${f2(CRED)} 0.2 0.4" data-punch="${f2(END + 0.7)}">
+  <div class="fill grid" data-show="${f2(END + 0.3)} 999 0.5 0"></div>
+  <i class="shock" data-shock="${f2(END + 0.7)}" style="left:960px;top:330px"></i>
+  <div class="a rings" style="left:798px;top:168px" data-sprite="rings" data-k="12" data-in="${f2(END + 0.7)},0.2"></div>
+  <div class="a orb on" style="left:870px;top:240px" data-sprite="orb" data-k="12" data-in="${f2(END + 0.2)},0.3" data-pop="1" data-beat="${f2(END + 0.7)}"></div>
+  <div class="a px brand" style="left:0;width:1920px;top:450px;text-align:center;font-size:230px"><span data-slam="${f2(END + 0.4)}">wi</span><span data-slam="${f2(END + 0.5)}">spr</span><span data-slam="${f2(END + 0.6)}">ca</span><span data-slam="${f2(END + 0.65)}">re</span><span data-slam="${f2(END + 0.7)}" style="color:var(--g)">.</span></div>
+  <div class="a px tagline" style="top:740px"><span data-slam="${f2(END + 1.0)}">hears.</span><span data-slam="${f2(END + 1.3)}">warns.</span><span data-slam="${f2(END + 1.6)}" style="color:var(--g)">calls family.</span></div>
+</div>
+
+<!-- ======================= credits ======================= -->
+<div class="layer grid" data-show="${f2(CRED)} 999 0.4 0">
+  <div class="eyebrow" style="top:110px" data-in="${f2(CRED + 0.2)},0.3">━━ CREDITS ━━</div>
+    <span>the story film (its scenes, voices and music), the voice backend, the memory engine, the family app and the android app</span>
+  <div class="cred" style="top:440px" data-in="${f2(CRED + 0.9)},0.3"><i>the call shield</i><b>our team</b>
+    <span>scam-call warnings, the yes / no rules, voice setup, daily help in the browser, the tests, and its scenes in this film</span></div>
+  <div class="cred" style="top:620px" data-in="${f2(CRED + 1.4)},0.3"><i>voices in the call shield scenes</i><b>open-source models, run on a laptop</b>
+    <span>kokoro-82m (apache 2.0) · chatterbox multilingual by resemble ai (mit) · no real voice was cloned</span></div>
+  <div class="a mono nw" style="left:260px;top:840px;font-size:24px;color:var(--amber)" data-in="${f2(CRED + 1.9)},0.3">every call in this video is simulated · phone numbers are masked</div>
+</div>`;
+
+// his office skyline
+{
+  let h = "", x = -10;
+  while (x < 560) { const w = 50 + Math.floor(rnd() * 70), top = 160 + Math.floor(rnd() * 160);
+    h += `<div class="a" style="left:${x}px;top:${top}px;width:${w}px;height:${420 - top}px;background:#0a0f1f;box-shadow:inset 0 4px 0 #18203a"></div>`;
+    for (let wy = top + 14; wy < 400; wy += 20) for (let wx = x + 8; wx + 6 < x + w - 6; wx += 14) if (rnd() < 0.45) h += `<i class="a" style="left:${wx}px;top:${wy}px;width:6px;height:9px;background:${rnd() < 0.2 ? "#9fc7ff" : "#f2c14e"};opacity:.75"></i>`;
+    x += w + 4; }
+  $("#skyline").innerHTML = h;
+}
+
+// ---------- the soundtrack (sound.py makes the music and the accents; mix.py mixes) ----------
+const vox = Object.keys(at).map((n) => [+at[n].toFixed(3), n]).sort((a, b) => a[0] - b[0]);
+window.SPEC = {
+  vox,
+  sfx: [
+    // the lead-in has no effects: "WisprCare is that someone." stays clear, and the drop's heartbeat carries the cut
+    [D0, "heartbeat", 0.9], [D0 + 0.25, "pop", 0.4], [D0 + 0.55, "slam", 0.35], [D0 + 0.7, "slam", 0.3], [D0 + 0.78, "slam", 0.3],
+    [D0 + 0.85, "boom", 0.8], [D0 + 0.85, "braam", 0.55], [D0 + 0.85, "burst", 0.4], [D0 + 1.4, "slam", 0.4], [D0 + 1.8, "slam", 0.4], [D0 + 2.2, "slam", 0.5],
+    [RING - 0.2, "whoosh", 0.3], [RING + 0.3, "ring", 0.55], [RING + 2.3, "ring", 0.5], [RING + 0.4, "buzz", 0.4],
+    [SPLIT - 0.1, "pickup", 0.5], [SPLIT, "whoosh", 0.35],
+    [end("c_cbi") + 0.1, "pop", 0.35], [W - 0.25, "revswell", 0.5], [W, "braam", 0.85], [W, "boom", 0.6], [W, "alert", 0.55], [W + 0.05, "pop", 0.35], [W + 0.2, "pop", 0.35], [W + 0.15, "slam", 0.5],
+    [end("w_ask") - 0.2, "pop", 0.3], [ASKED + 0.2, "tick", 0.3], [ASKED + 1.2, "tick", 0.3], [CALLING, "success", 0.55], [CALLING + 0.1, "pop", 0.35],
+    [SON - 0.4, "zoom", 0.5], [SON + 0.9, "buzz", 0.35], [SON + 0.9, "ping", 0.4], [at.s_maa - 0.4, "dial", 0.35],
+    [LANG - 0.1, "zoom", 0.45], ...Object.keys(WARN).map((_, i) => [LANG + 0.5 + i * 0.13, "pop", 0.07]),
+    [SIL, "whoosh", 0.3], ...Array.from({ length: 10 }, (_, i) => [SIL + 0.5 + i * 0.26, "tick", 0.2]), [SIL + 3.2, "ping", 0.4], [SIL + 3.2, "pop", 0.35],
+    [BANK - 0.1, "zoom", 0.45], [BANK + 2.6, "pop", 0.3], [BANK + 3.4, "pop", 0.3], [BANK + 4.4, "success", 0.45],
+    [TEST - 0.1, "zoom", 0.45], [TEST + 0.5, "count", 0.4], [TEST + 1.7, "success", 0.5],
+    [BROW - 0.1, "zoom", 0.45], [BROW + 0.8, "type", 0.35], [BROW + 1.8, "pop", 0.3], [BROW + 2.6, "pop", 0.3], [BROW + 3.6, "pop", 0.3],
+    [END - 0.1, "suck", 0.35], [END + 0.2, "heartbeat", 0.8], [END + 0.4, "slam", 0.3], [END + 0.5, "slam", 0.3], [END + 0.6, "slam", 0.3],
+    [END + 0.7, "boom", 0.8], [END + 0.7, "braam", 0.5], [END + 1.0, "slam", 0.4], [END + 1.3, "slam", 0.4], [END + 1.6, "slam", 0.5],
+    [CRED, "whoosh", 0.25],
+  ].map(([t, n, g]) => [+t.toFixed(3), n, g]),
+  beds: [[RING, SON - 0.2, "night", 0.9], [SON - 0.2, LANG, "office", 0.6]].map(([a, b, n, g]) => [+a.toFixed(2), +b.toFixed(2), n, g]),
+  // the score, by section: sound.py composes each to the picture
+  score: { intro: [0, INTRO], drop: [D0, RING], tension: [RING, W], alarm: [W, CALLING], relief: [CALLING, LANG], theme: [LANG, END], end: [END, DURATION] },
+};
+
+// the one caption bar: each line from its first word to its last (+0.45 s), words appearing as they're spoken
+const WHO = { a: ["amma", "var(--amber)"], w: ["wisprcare", "var(--g)"], s: ["ravi · her son", "var(--blue)"], c: ["caller", "var(--red)"] };
+// the lead-in line is captioned by the story film itself (it is on screen then)
+$("#caps").innerHTML = vox.filter(([, n]) => n !== "n_wisprcare").map(([t, name], i, list) => {
+  const L = LINES[name], nx = list[i + 1], who = WHO[name[0]], stop = Math.min(t + L.b + 0.45, nx ? nx[0] + LINES[nx[1]].a - 0.1 : DURATION);
+  const left = name[0] !== "n" && t < SON ? " left" : "";
+  const chunks = [[]], ens = L.en ? L.en.split(/(?<=[.?!])\s+/) : [];
+  L.words.forEach((w, k) => { chunks.at(-1).push(w); if (/[.?!।]$/.test(w[0]) && k < L.words.length - 1 && L.words.map((x) => x[0]).join(" ").length > 44) chunks.push([]); });
+  return chunks.map((ws, c) => {
+    const a = t + ws[0][1] - 0.06, b = c < chunks.length - 1 ? t + chunks[c + 1][0][1] - 0.08 : stop;
+    // one English sentence per caption; any extra sentences go with the last caption
+    const en = chunks.length === 1 ? L.en : c < chunks.length - 1 ? ens[c] ?? "" : ens.slice(c).join(" ");
+    return `<div class="cap2${left}" data-show="${f2(a)} ${f2(b)} 0.08 0.12"><div class="ln${who ? " dev" : ""}">${who ? `<span class="who" style="color:${who[1]};border-color:${who[1]}">${who[0]}</span>` : ""}${
+      ws.map(([w, wt], k) => `<span data-w="${(t + wt).toFixed(3)}">${k ? " " : ""}${w}</span>`).join("")}</div>${en ? `<div class="en">${en}</div>` : ""}</div>`;
+  }).join("");
+}).join("");
+
+$$("[data-sprite]").forEach((el) => (el.innerHTML = spriteSVG(el.dataset.sprite, +el.dataset.k)));
+
+const GRAIN = Array.from({ length: 6 }, (_, k) => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const g = c.getContext("2d"), d = g.createImageData(256, 256);
+  let s = 1234 + k * 97;
+  for (let i = 0; i < d.data.length; i += 4) { s = (s * 16807) % 2147483647; const v = s % 256; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0);
+  return c.toDataURL();
+});
+GRAIN.forEach((u) => $("#grain").insertAdjacentHTML("beforeend", `<div class="layer" style="background-image:url(${u})"></div>`));
+
+// ---------- time (the same engine as ../story, without the rewind) ----------
+const clamp = (x) => Math.min(1, Math.max(0, x));
+const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+const easeOut = (p) => 1 - Math.pow(1 - p, 3);
+const easeIn = (p) => p * p * p;
+const back = (p) => 1 + 2.2 * Math.pow(p - 1, 3) + 1.2 * Math.pow(p - 1, 2);
+const nums = (s) => s.trim().split(/[\s,]+/).map(Number);
+const wins = (s) => s.split(";").map(nums);
+const rise = (t, a, d) => (d ? ease(clamp((t - a) / d)) : t >= a ? 1 : 0);
+function moved(spec, t) {
+  const k = wins(spec);
+  if (t <= k[0][0]) return [k[0][1], k[0][2]];
+  for (let i = 1; i < k.length; i++) {
+    if (t < k[i][0]) { const p = ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])); return [k[i - 1][1] + (k[i][1] - k[i - 1][1]) * p, k[i - 1][2] + (k[i][2] - k[i - 1][2]) * p]; }
+  }
+  return [k.at(-1)[1], k.at(-1)[2]];
+}
+const shown = (spec, t) => Math.max(...wins(spec).map(([a, b, fi, fo]) => (fi ? easeOut(clamp((t - a) / fi)) : t >= a ? 1 : 0) * (fo ? 1 - easeIn(clamp((t - b) / fo)) : t < b ? 1 : 0)));
+
+const ALL = $$("[data-in],[data-out],[data-move],[data-shake],[data-show],[data-punch],[data-zo],[data-zi]");
+const W_ = $$("[data-w]"), SLAM = $$("[data-slam]"), BEAT = $$("[data-beat]"), BURST = $$("[data-burst]"), HI = $$("[data-hi]");
+BURST.forEach((el) => { const n = nums(el.dataset.burst)[3]; el._p = Array.from({ length: n }, () => {
+  const z = 6 + Math.floor(rnd() * 3) * 4, q = document.createElement("i");
+  q.className = "a"; q.style.cssText = `left:${-z / 2}px;top:${-z / 2}px;width:${z}px;height:${z}px;background:${["#b9ea88", "#7CC242", "#f1fbe4", "#7CC242"][Math.floor(rnd() * 4)]};opacity:0`;
+  el.appendChild(q); return { el: q, a: rnd() * Math.PI * 2, v: 220 + rnd() * 640 }; }); });
+function apply(t) {
+  for (const el of ALL) {
+    const d = el.dataset;
+    let op = 1, x = 0, y = 0, sc = 1, blur = 0, org = null;
+    const ia = d.in ? nums(d.in) : null, oa = d.out ? nums(d.out) : null;
+    const pin = ia ? clamp((t - ia[0]) / (ia[1] ?? 0.4)) : 1, pout = oa ? 1 - easeIn(clamp((t - oa[0]) / (oa[1] ?? 0.4))) : 1;
+    op = easeOut(pin) * pout;
+    if (ia) { if (d.pop) sc = t < ia[0] ? 0.6 : back(pin) * 0.4 + 0.6; else y = (1 - easeOut(pin)) * 16; }
+    if (d.show) op *= shown(d.show, t);
+    if (d.move) { const [mx, my] = moved(d.move, t); x += mx; y += my; }
+    if (d.shake) for (const [a, du, amp] of wins(d.shake)) { const p = clamp((t - a) / du); if (p > 0 && p < 1) { x += Math.sin((t - a) * 97) * amp * (1 - p); y += Math.cos((t - a) * 83) * amp * 0.6 * (1 - p); } }
+    if (d.punch) { const p = clamp((t - +d.punch) / 0.6); if (t >= +d.punch) sc *= 1 + 0.045 * (1 - easeOut(p)); }
+    if (d.zo) for (const [a, du, ox, oy] of wins(d.zo)) if (t >= a && t < a + du + 0.05) { const p = clamp((t - a) / du); sc *= 1 + 9 * easeIn(p); op *= 1 - clamp((p - 0.5) / 0.5); blur = 14 * easeIn(p); org = [ox, oy]; }
+    if (d.zi) for (const [a, du, ox, oy] of wins(d.zi)) if (t >= a - 0.05 && t < a + du) { const p = clamp((t - a) / du); sc *= 0.12 + 0.88 * easeOut(p); op *= clamp(p / 0.3); blur = Math.max(blur, 10 * (1 - easeOut(p))); org = [ox, oy]; }
+    el.style.opacity = op;
+    el.style.transform = x || y || sc !== 1 ? `translate(${x}px,${y}px)${sc !== 1 ? ` scale(${sc})` : ""}` : "";
+    el.style.transformOrigin = org ? `${org[0]}px ${org[1]}px` : "";
+    el.style.filter = blur > 0.3 ? `blur(${blur.toFixed(1)}px)` : "";
+  }
+  for (const el of W_) { const p = (t - +el.dataset.w) / 0.14; el.style.display = p < 0 ? "none" : ""; el.style.opacity = easeOut(clamp(p)); }
+  for (const el of HI) { const on = t >= +el.dataset.hi; el.style.background = on ? "var(--red)" : ""; el.style.borderColor = on ? "var(--red)" : ""; el.style.boxShadow = on ? "0 0 18px rgba(229,83,61,.7)" : ""; }
+  for (const el of $$("[data-v]")) { const [name, a, du] = el.dataset.v.split(/\s+/); if (name === "--x") { const on = t >= +a; el.style.background = on ? "var(--red)" : "var(--g)"; el.style.borderColor = on ? "var(--red)" : "var(--g)"; } }
+  for (const el of $$("[data-count]")) { const [a, du, n] = nums(el.dataset.count); el.textContent = Math.round(n * easeOut(clamp((t - a) / du))).toLocaleString("en-US"); }
+  for (const el of $$("[data-down]")) { const [a, du, n] = nums(el.dataset.down); el.textContent = Math.max(0, Math.ceil(n * (1 - clamp((t - a) / du)))); }
+  for (const el of $$("[data-clock]")) { const s = Math.max(0, Math.floor(t - +el.dataset.clock)); el.textContent = `0:${String(s).padStart(2, "0")}`; }
+  for (const el of $$("[data-shock]")) { const p = clamp((t - +el.dataset.shock) / 0.7), r = 60 + easeOut(p) * 1100; el.style.width = el.style.height = `${r}px`; el.style.opacity = t < +el.dataset.shock ? 0 : (1 - p) * 0.8; }
+  for (const el of $$("[data-flash]")) el.style.opacity = Math.max(0, ...wins(el.dataset.flash).map(([a, du]) => (t < a ? 0 : 1 - easeOut(clamp((t - a) / du)))));
+  for (const el of SLAM) { const a = +el.dataset.slam, p = clamp((t - a) / 0.16); el.style.opacity = t < a ? 0 : 1; el.style.transform = t < a || p >= 1 ? "" : `scale(${(1 + 0.75 * (1 - easeOut(p))).toFixed(3)})`; }
+  for (const el of BEAT) { const a = +el.dataset.beat; el.style.scale = t < a ? "" : (1 + 0.07 * Math.exp(-(((t - a) % 0.5) / 0.5) * 6)).toFixed(3); }
+  for (const el of BURST) { const [a, cx, cy] = nums(el.dataset.burst), p = (t - a) / 1.1;
+    for (const q of el._p) { if (p < 0 || p > 1) { q.el.style.opacity = 0; continue; } const r = q.v * easeOut(p);
+      q.el.style.opacity = (1 - p).toFixed(2); q.el.style.transform = `translate(${(cx + Math.cos(q.a) * r).toFixed(1)}px,${(cy + Math.sin(q.a) * r + 160 * p * p).toFixed(1)}px)`; } }
+}
+
+// her room's camera: [t, x, y, zoom] keys, eased; (x, y) lands at the frame's centre. On speaker, she moves left for the app.
+function keys(k, t) {
+  const i = k.findIndex((r) => t < r[0]);
+  if (i === 0) return k[0].slice(1);
+  if (i < 0) return k.at(-1).slice(1);
+  const p = ease((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0]));
+  return k[i - 1].slice(1).map((v, j) => v + (k[i][j + 1] - v) * p);
+}
+const ROOMCAM = [[RING, 980, 560, 1.15], [SPLIT - 0.3, 1000, 600, 1.3], [SPLIT + 0.5, 1430, 640, 1.25], [W, 1430, 640, 1.25], [W + 0.6, 1400, 660, 1.4], [SON, 1400, 660, 1.45]];
+function camera(t) { const [x, y, z] = keys(ROOMCAM, t); $("#roomcam").style.transform = `translate(${960 - x * z}px,${540 - y * z}px) scale(${z})`; }
+
+// the real recordings: film time -> recording time, by keyframes; the frame whose capture time is closest is shown
+const APP0 = 0.5; // when the scripted call started in the recording (the tap; measured from the frames)
+const FOOT = [
+  { img: "#scamimg", clip: "scam", keys: [[SPLIT, APP0 - 0.2], [end("c_cbi") + 0.05, APP0 + 0.05], [end("a_kya") + 0.05, APP0 + 3.05], [W - 0.02, APP0 + 5.0], [W, APP0 + 5.16],
+    [ASKED, APP0 + 5.3], [end("a_yes") + 0.05, APP0 + 8.95], [CALLING + 0.3, APP0 + 9.2], [SON, APP0 + 11]] },
+  { img: "#scamimg", clip: "scamend", keys: [[at.w_calling + 0.6, 0], [SON, 2.4]] },
+  { img: "#bankimg", clip: "bank", keys: [[BANK, 0.2], [BANK + 7.6, 10.5]] },
+  { img: "#logimg", clip: "log", keys: [[TEST, 0], [TEST + 0.5, 0.4], [BROW, 4.5]] },
+];
+async function footage(t) {
+  for (const { img, clip, keys: k } of FOOT) {
+    if (t < k[0][0] - 0.4 || t > k.at(-1)[0] + 0.4) continue;
+    let s = k[0][1];
+    for (let i = 1; i < k.length; i++) if (t >= k[i - 1][0]) s = t >= k[i][0] ? k[i][1] : k[i - 1][1] + ((t - k[i - 1][0]) / (k[i][0] - k[i - 1][0])) * (k[i][1] - k[i - 1][1]);
+    const times = FRAMES[clip];
+    let idx = 0;
+    for (let i = 0; i < times.length; i++) if (times[i] <= s + 0.04) idx = i;
+    const src = `frames/${clip}/f${String(idx).padStart(5, "0")}.jpg`, el = $(img);
+    if (el.dataset.src !== src) { el.dataset.src = src; el.src = src; await el.decode().catch(() => {}); }
+  }
+}
+
+window.render = async (t) => {
+  apply(t);
+  camera(t);
+  await footage(t);
+  const g = Math.floor(t * 24);
+  // the grain rests while a full-screen flash is up: it is invisible under it, and the pair is very slow to paint headless
+  const flashing = $$("[data-flash]").some((el) => +el.style.opacity > 0.01);
+  [...$("#grain").children].forEach((el, i) => { el.style.display = !flashing && i === g % GRAIN.length ? "block" : "none"; el.style.backgroundPosition = `${(g * 73) % 256}px ${(g * 151) % 256}px`; });
+  for (const a of document.getAnimations()) { a.pause(); a.currentTime = Math.max(0, t) * 1000; }
+};
+
+window.ready = Promise.all(["Pixelify Sans", "Inter", "JetBrains Mono", "Noto Sans Devanagari"].map((f) => document.fonts.load(`40px "${f}"`, "aमंदिर₹"))).then(() => document.fonts.ready)
+  .then(() => Promise.all($$("img[src]").map((i) => i.decode().catch(() => {}))));
+
+const fit = () => document.documentElement.style.setProperty("--fit", Math.min(innerWidth / 1920, innerHeight / 1080));
+addEventListener("resize", fit);
+fit();
+if (!location.search.includes("capture")) {
+  const t0 = performance.now() - (+(new URLSearchParams(location.search).get("t")) || 0) * 1000;
+  let busy = false;
+  const loop = async () => { if (!busy) { busy = true; await render(((performance.now() - t0) / 1000) % DURATION); busy = false; } requestAnimationFrame(loop); };
+  window.ready.then(loop);
+}
+</script>
+</body>
+</html>

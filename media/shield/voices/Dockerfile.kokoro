@@ -1,0 +1,8 @@
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends espeak-ng ffmpeg git && rm -rf /var/lib/apt/lists/*
+RUN pip install --no-cache-dir torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir "transformers==4.46.1" soundfile scipy numpy "kokoro==0.9.4" "misaki[en]==0.9.4" \
+    "git+https://github.com/huggingface/parler-tts.git" faster-whisper
+RUN python -m spacy download en_core_web_sm
+ENV HF_HOME=/w/hf PYTHONUNBUFFERED=1
+WORKDIR /w
