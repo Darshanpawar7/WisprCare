@@ -33,7 +33,8 @@ f = [
     f"[0:v]trim=0:{STORY_END},setpts=PTS-STARTPTS,format=yuv420p[v0]",
     f"[1:a]atrim=0:{SOUND_END},asetpts=PTS-STARTPTS,aresample=48000,afade=t=out:st={SOUND_END - 0.03}:d=0.03[a0]",
     f"[2:v]trim={lead},setpts=PTS-STARTPTS[v1]",
-    "[2:a]asetpts=PTS-STARTPTS,aresample=48000[a1]",
+    # the story's score in this half has denser drum hits: a peak limiter keeps it under the AAC encoder's overshoot
+    "[2:a]asetpts=PTS-STARTPTS,aresample=48000,alimiter=limit=0.62:level=false:attack=1:release=80[a1]",
     "[v0][v1]concat=n=2:v=1:a=0[v]",
     "[a0][a1]concat=n=2:v=0:a=1[a]",
 ]

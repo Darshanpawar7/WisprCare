@@ -25,7 +25,7 @@
 
 ## Watch the film
 
-**▶ [The WisprCare film, 2:41, on YouTube](https://www.youtube.com/)** · a scam call from start to finish, the real app at work, and what the family sees.
+**▶ [The WisprCare film, 2:41, on YouTube](https://www.youtube.com/watch?v=DMsZjGtVQOc)** · a scam call from start to finish, the real app at work, and what the family sees.
 
 ## Start it
 

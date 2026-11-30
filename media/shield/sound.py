@@ -345,7 +345,7 @@ def place(sig, t0, gain=1.0, pan=0.0, rev=0.0):
 
 
 S = {k: v for k, v in spec["score"].items()}
-BEAT = 60 / 90
+BEAT = 60 / (120 if os.environ.get("SCORE_BED") else 90)  # with the story's score, its tempo (120 BPM) throughout
 
 # the lead-in, under the story film's last seconds: a low held breath into the drop
 a, b = S["intro"]
@@ -436,6 +436,28 @@ for k, (d, m) in enumerate(((3.0, 74), (4.0, 78), (5.0, 81), (6.0, 86), (8.0, 81
     if hit + d < b - 0.5:
         place(piano(m, 1.5, 0.4), hit + d, 0.75, 0.1, rev=0.5)
 
+# The story film's own score, re-cut to this film (SCORE_BED: a 48 kHz stereo WAV as long as this film, built by
+# score_bed.py from the published story film). The sections it covers (SCORE_BED_SECTIONS) replace the synthesised
+# ones above, at the same loudness, so the two halves of the video share one score.
+BED = os.environ.get("SCORE_BED")
+if BED:
+    spans = os.environ.get("SCORE_BED_SPANS")  # "a-b,a-b" (printed by score_bed.py), else whole sections
+    covered = ([tuple(map(float, s.split("-"))) for s in spans.split(",")] if spans
+               else [S[k] for k in os.environ.get("SCORE_BED_SECTIONS", "drop,relief,theme,end").split(",")])
+    with wave.open(BED) as w:
+        assert w.getframerate() == RATE and w.getnchannels() == 2, BED
+        story = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float64).reshape(-1, 2).T / 32768
+    story = np.pad(story, ((0, 0), (0, max(0, N - story.shape[1]))))[:, :N]
+    mask = np.zeros(N, bool)
+    for a, b in covered:
+        mask[int(a * RATE) : int(b * RATE)] = True
+    synth = music + 0.5 * wet  # roughly what the hall adds below
+    gain = rms(synth[:, mask]) / rms(story[:, mask])
+    xf = int(0.08 * RATE)  # short crossfades at the section edges
+    edge = np.convolve(mask.astype(float), np.ones(xf) / xf, "same")
+    music, wet = music * (1 - edge), wet * (1 - edge)
+    story_score = story * gain * 10 ** (1.5 / 20)  # a touch more presence: it is a fuller score than the synthesised one
+
 # the hall (../teaser/music.py)
 n_ir = int(2.6 * RATE)
 ti = np.arange(n_ir) / RATE
@@ -446,6 +468,8 @@ ir = np.hstack([np.zeros((2, int(0.025 * RATE))), ir])
 ir /= np.sqrt((ir**2).sum(axis=1, keepdims=True))
 size = 1 << int(np.ceil(np.log2(N + ir.shape[1])))
 music = music + 0.5 * np.fft.irfft(np.fft.rfft(wet, size) * np.fft.rfft(ir, size), size)[:, :N]
+if BED:
+    music = music + story_score
 
 # ---------- accents and beds ----------
 sfx = np.zeros((2, N))
@@ -508,7 +532,15 @@ for i in range(1, len(blk)):
     sm[i] = sm[i - 1] + (0.5 if blk[i] > sm[i - 1] else 0.03) * (blk[i] - sm[i - 1])
 duck = 1 - (1 - 10 ** (-10 / 20)) * np.clip(sm / 0.04, 0, 1)
 duck = np.interp(np.arange(N), np.arange(len(duck)) * hop, duck)
-music *= duck * 10 ** (-6 / 20) / max(1e-9, np.abs(music).max()) * 0.9
+if BED:
+    # the story film's balance, measured from its stems: in its theme the score sits about 1 dB under the voices
+    music *= duck
+    a, b = S["theme"]
+    i, j = int(a * RATE), int(b * RATE)
+    ratio = 10 ** (float(os.environ.get("SCORE_BED_RATIO_DB", "-1.2")) / 20)
+    music *= ratio * active_rms(vox[:, i:j].mean(axis=0)) / rms(music[:, i:j])
+else:
+    music *= duck * 10 ** (-6 / 20) / max(1e-9, np.abs(music).max()) * 0.9
 
 mix = music + sfx + vox
 if os.environ.get("STEMS"):
