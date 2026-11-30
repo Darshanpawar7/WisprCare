@@ -1,0 +1,12 @@
+# Unix line endings in every clone, so scripts and configs behave the same on Windows, macOS and Linux
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
+*.ico binary
+*.onnx binary
+*.ttf binary
+*.pcm binary
+*.wav binary
+*.mp3 binary
+*.mp4 binary
